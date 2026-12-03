@@ -6,6 +6,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Nix flake to build the Linux `ray` CLI and daemon from source on x86_64 and
+  aarch64.
+
 ### Fixed
 
 - Linux with cgroup v2: keep Tailscale's system service from using the Rayfish

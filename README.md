@@ -165,6 +165,22 @@ cargo -q build
 cargo -q test --workspace
 ```
 
+### Build with Nix (Linux)
+
+The flake builds the `ray` CLI and daemon from source on x86_64 and aarch64
+Linux, using the default Cargo features and pinned dependencies.
+
+```bash
+nix build
+./result/bin/ray --help
+# Or run without creating a result symlink:
+nix run . -- --help
+```
+
+Nix must have `nix-command` and `flakes` enabled. This provides the binary only;
+it does not configure a NixOS service. Update Nix-managed installations through
+Nix rather than `ray update`.
+
 ## Project links
 
 - [Changelog](CHANGELOG.md)
