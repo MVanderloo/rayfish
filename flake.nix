@@ -18,6 +18,10 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
           manifest = fromTOML (builtins.readFile ./Cargo.toml);
+          testShell = pkgs.writeShellScript "rayfish-test-shell" ''
+            export PATH="${pkgs.lib.makeBinPath [ pkgs.coreutils ]}:$PATH"
+            exec ${pkgs.runtimeShell} "$@"
+          '';
           rayfish = pkgs.rustPlatform.buildRustPackage {
             pname = "rayfish";
             version = manifest.package.version;
@@ -34,6 +38,18 @@
               "-p"
               "rayfish"
             ];
+
+            # SSH tests log in as the build user, whose sandbox shell is /noshell.
+            # Supply a usable account shell for checks without changing the host.
+            preCheck = ''
+              export NSS_WRAPPER_PASSWD="$TMPDIR/rayfish-passwd"
+              export NSS_WRAPPER_GROUP=/etc/group
+              sed 's|:/noshell$|:${testShell}|' /etc/passwd > "$NSS_WRAPPER_PASSWD"
+              export LD_PRELOAD="${pkgs.nss_wrapper}/lib/libnss_wrapper.so"
+            '';
+            postCheck = ''
+              unset LD_PRELOAD NSS_WRAPPER_PASSWD NSS_WRAPPER_GROUP
+            '';
 
             meta = {
               inherit (manifest.package) description homepage;
